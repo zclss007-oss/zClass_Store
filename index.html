@@ -38,7 +38,7 @@
     .nav-inner {
       max-width: 1020px;
       margin: auto;
-      padding: 13px 16px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -46,10 +46,28 @@
       flex-wrap: wrap;
     }
 
-    .logo { font-size: 21px; font-weight: 900; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo { font-size: 20px; font-weight: 900; }
     .logo span { color: var(--accent); }
 
-    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .nav-btn {
       background: var(--surface-2);
@@ -66,6 +84,20 @@
       background: var(--accent);
       color: #111827;
       border-color: var(--accent);
+    }
+
+    .user-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 10px;
+      border-radius: 999px;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .container {
@@ -314,6 +346,67 @@
       flex-wrap: wrap;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 17px; font-weight: 900; }
+
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 9px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .btn-google {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .divider {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 0 12px;
+    }
+
     .hidden { display: none; }
 
     footer {
@@ -330,8 +423,19 @@
 
   <nav class="navbar">
     <div class="nav-inner">
-      <div class="logo">zClass <span>Store</span></div>
+      <div class="brand-wrap">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z" stroke="#f59e0b" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M8.5 9H15.5L8.5 15H15.5" stroke="#f8fafc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="logo">zClass <span>Store</span></div>
+      </div>
+
       <div class="nav-actions">
+        <span class="user-pill hidden" id="userBadge"></span>
+        <button type="button" class="nav-btn" id="authBtn" onclick="openAuthModal()">دخول / حساب</button>
         <button type="button" class="nav-btn active" id="tabStore" onclick="switchSection('store')">المتجر</button>
         <button type="button" class="nav-btn" id="tabHistory" onclick="switchSection('history')">
           سجلي (<span id="invoiceCount">0</span>)
@@ -383,7 +487,7 @@
           <div class="red-alert" id="redAlert" style="display:none;"></div>
         </div>
 
-        <label>معرّف الحساب / Player ID</label>
+        <label id="idLabel">معرّف الحساب / Player ID</label>
         <input type="text" id="playerId" placeholder="مثال: 5631648969" />
 
         <label>رقم إشعار التحويل / المرجع</label>
@@ -401,13 +505,52 @@
     </div>
   </main>
 
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>تسجيل الدخول</h3>
+        <button type="button" class="close-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+
+      <div id="loggedOutBox">
+        <button type="button" class="btn-google" onclick="signInWithGoogle()">المتابعة عبر حساب Google</button>
+        <div class="divider">أو عبر البريد الإلكتروني</div>
+
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="authEmail" placeholder="name@example.com" />
+
+        <label>كلمة المرور</label>
+        <input type="password" id="authPassword" placeholder="••••••••" />
+
+        <button type="button" class="btn-order" style="margin-bottom:8px;" onclick="signInEmail()">تسجيل الدخول</button>
+        <button type="button" class="nav-btn" style="width:100%;padding:10px;" onclick="signUpEmail()">إنشاء حساب جديد بالإيميل</button>
+      </div>
+
+      <div id="loggedInBox" class="hidden">
+        <p style="font-size:13.5px;margin:0 0 14px;">أنت مسجّل الدخول حالياً بحساب: <b id="modalUserEmail"></b></p>
+        <button type="button" class="nav-btn" style="width:100%;padding:10px;" onclick="logoutUser()">تسجيل الخروج</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
     zClass Store
   </footer>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
     const TELEGRAM_BOT_TOKEN = "9041483500:AAF3OnMymrfhkkoZcvm5mpY3u7JRTpGrR1c";
     const TELEGRAM_CHAT_ID = "8795067553";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      appId: ""
+    };
 
     const PAYMENTS = {
       "شام كاش": {
@@ -422,21 +565,169 @@
       }
     };
 
-    const games = ["PUBG Mobile", "FC Mobile"];
+    const games = ["PUBG Mobile", "FC Mobile", "1xBet", "iChancey"];
     const packages = [
-      { id: 1, game: "PUBG Mobile", name: "60 UC", price: "15,000 ل.س" },
-      { id: 2, game: "PUBG Mobile", name: "325 UC", price: "75,000 ل.س" },
-      { id: 3, game: "PUBG Mobile", name: "660 UC", price: "145,000 ل.س" },
-      { id: 4, game: "PUBG Mobile", name: "1800 UC", price: "360,000 ل.س" },
-      { id: 7, game: "PUBG Mobile", name: "3850 UC", price: "750,000 ل.س" },
-      { id: 8, game: "PUBG Mobile", name: "8100 UC", price: "1,500,000 ل.س" },
-      { id: 5, game: "FC Mobile", name: "1040 Points", price: "180,000 ل.س" },
-      { id: 6, game: "FC Mobile", name: "2130 Points", price: "350,000 ل.س" }
+      { id: 1, game: "PUBG Mobile", name: "60 UC", price: "60 UC" },
+      { id: 2, game: "PUBG Mobile", name: "325 UC", price: "325 UC" },
+      { id: 3, game: "PUBG Mobile", name: "660 UC", price: "660 UC" },
+      { id: 4, game: "PUBG Mobile", name: "1800 UC", price: "1800 UC" },
+      { id: 7, game: "PUBG Mobile", name: "3850 UC", price: "3850 UC" },
+      { id: 8, game: "PUBG Mobile", name: "8100 UC", price: "8100 UC" },
+
+      { id: 5, game: "FC Mobile", name: "1040 Points", price: "1040 Points" },
+      { id: 6, game: "FC Mobile", name: "2130 Points", price: "2130 Points" },
+
+      { id: 101, game: "1xBet", name: "150 SYP", price: "150 SYP" },
+      { id: 102, game: "1xBet", name: "300 SYP", price: "300 SYP" },
+      { id: 103, game: "1xBet", name: "500 SYP", price: "500 SYP" },
+      { id: 104, game: "1xBet", name: "1,000 SYP", price: "1,000 SYP" },
+      { id: 105, game: "1xBet", name: "2,000 SYP", price: "2,000 SYP" },
+      { id: 106, game: "1xBet", name: "5,000 SYP", price: "5,000 SYP" },
+      { id: 107, game: "1xBet", name: "10,000 SYP", price: "10,000 SYP" },
+      { id: 108, game: "1xBet", name: "50,000 SYP", price: "50,000 SYP" },
+      { id: 109, game: "1xBet", name: "100,000 SYP", price: "100,000 SYP" },
+
+      { id: 201, game: "iChancey", name: "150 SYP", price: "150 SYP" },
+      { id: 202, game: "iChancey", name: "300 SYP", price: "300 SYP" },
+      { id: 203, game: "iChancey", name: "500 SYP", price: "500 SYP" },
+      { id: 204, game: "iChancey", name: "1,000 SYP", price: "1,000 SYP" },
+      { id: 205, game: "iChancey", name: "2,000 SYP", price: "2,000 SYP" },
+      { id: 206, game: "iChancey", name: "5,000 SYP", price: "5,000 SYP" },
+      { id: 207, game: "iChancey", name: "10,000 SYP", price: "10,000 SYP" },
+      { id: 208, game: "iChancey", name: "50,000 SYP", price: "50,000 SYP" },
+      { id: 209, game: "iChancey", name: "100,000 SYP", price: "100,000 SYP" }
     ];
 
     let activeGame = "PUBG Mobile";
     let selectedPkg = packages[0];
+    let currentUser = null;
+    let firebaseReady = false;
+    let authInstance = null;
+    let dbInstance = null;
     let myInvoices = JSON.parse(localStorage.getItem("zclass_my_invoices") || "[]");
+
+    if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      authInstance = firebase.auth();
+      dbInstance = firebase.firestore();
+      firebaseReady = true;
+
+      authInstance.onAuthStateChanged(async (user) => {
+        currentUser = user;
+        updateAuthUI();
+        if (user) {
+          await loadCloudInvoices(user.uid);
+        } else {
+          myInvoices = JSON.parse(localStorage.getItem("zclass_my_invoices") || "[]");
+          updateInvoiceCount();
+          renderInvoices();
+        }
+      });
+    }
+
+    function openAuthModal() {
+      document.getElementById("authModal").classList.add("open");
+      updateAuthUI();
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    function updateAuthUI() {
+      const badge = document.getElementById("userBadge");
+      const authBtn = document.getElementById("authBtn");
+      const loggedOutBox = document.getElementById("loggedOutBox");
+      const loggedInBox = document.getElementById("loggedInBox");
+      const modalEmail = document.getElementById("modalUserEmail");
+
+      if (currentUser) {
+        const label = currentUser.email || currentUser.displayName || "حساب مسجل";
+        badge.textContent = label;
+        badge.classList.remove("hidden");
+        authBtn.textContent = "حسابي";
+        loggedOutBox.classList.add("hidden");
+        loggedInBox.classList.remove("hidden");
+        modalEmail.textContent = label;
+      } else {
+        badge.classList.add("hidden");
+        authBtn.textContent = "دخول / حساب";
+        loggedOutBox.classList.remove("hidden");
+        loggedInBox.classList.add("hidden");
+      }
+    }
+
+    function ensureFirebaseReady() {
+      if (!firebaseReady) {
+        alert("يرجى أولاً إضافة بيانات مشروع Firebase داخل FIREBASE_CONFIG في الكود.");
+        return false;
+      }
+      return true;
+    }
+
+    async function signInWithGoogle() {
+      if (!ensureFirebaseReady()) return;
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await authInstance.signInWithPopup(provider);
+        closeAuthModal();
+      } catch (err) {
+        alert("تعذّر تسجيل الدخول عبر Google: " + (err.message || ""));
+      }
+    }
+
+    async function signInEmail() {
+      if (!ensureFirebaseReady()) return;
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      if (!email || !pass) {
+        alert("أدخل البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+      try {
+        await authInstance.signInWithEmailAndPassword(email, pass);
+        closeAuthModal();
+      } catch (err) {
+        alert("فشل تسجيل الدخول: " + (err.message || ""));
+      }
+    }
+
+    async function signUpEmail() {
+      if (!ensureFirebaseReady()) return;
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      if (!email || pass.length < 6) {
+        alert("أدخل بريداً إلكترونياً صحيحاً وكلمة مرور (6 أحرف فأكثر).");
+        return;
+      }
+      try {
+        await authInstance.createUserWithEmailAndPassword(email, pass);
+        closeAuthModal();
+      } catch (err) {
+        alert("تعذّر إنشاء الحساب: " + (err.message || ""));
+      }
+    }
+
+    async function logoutUser() {
+      if (!ensureFirebaseReady()) return;
+      await authInstance.signOut();
+      closeAuthModal();
+    }
+
+    async function loadCloudInvoices(uid) {
+      try {
+        const snap = await dbInstance
+          .collection("invoices")
+          .where("uid", "==", uid)
+          .orderBy("createdAt", "desc")
+          .get();
+        myInvoices = snap.docs.map(doc => doc.data());
+        updateInvoiceCount();
+        renderInvoices();
+      } catch (err) {
+        console.error(err);
+      }
+    }
 
     function switchSection(sec) {
       const isStore = sec === "store";
@@ -460,9 +751,22 @@
       if (!list.some(p => p.id === selectedPkg.id) && list.length) {
         selectedPkg = list[0];
       }
+      updateIdPlaceholder();
       renderFilters();
       renderPackages();
       updateSummary();
+    }
+
+    function updateIdPlaceholder() {
+      const label = document.getElementById("idLabel");
+      const input = document.getElementById("playerId");
+      if (activeGame === "1xBet" || activeGame === "iChancey") {
+        label.textContent = "معرّف الحساب / Player ID";
+        input.placeholder = "أدخل ID الحساب في المنصة";
+      } else {
+        label.textContent = "معرّف الحساب / Player ID";
+        input.placeholder = "مثال: 5631648969";
+      }
     }
 
     function renderPackages() {
@@ -518,6 +822,7 @@
       const text =
         `فاتورة جديدة - zClass Store\n` +
         `رقم الفاتورة: ${order.id}\n` +
+        `حساب الزبون: ${order.accountEmail || "زائر"}\n` +
         `الباقة: ${order.pkg}\n` +
         `السعر: ${order.price}\n` +
         `Player ID: ${order.playerId}\n` +
@@ -539,9 +844,21 @@
       return Boolean(res.ok && data.ok);
     }
 
-    function saveInvoice(order) {
+    async function saveInvoice(order) {
       myInvoices.unshift(order);
-      localStorage.setItem("zclass_my_invoices", JSON.stringify(myInvoices));
+      if (firebaseReady && currentUser) {
+        try {
+          await dbInstance.collection("invoices").doc(order.id).set({
+            ...order,
+            uid: currentUser.uid,
+            createdAt: Date.now()
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      } else {
+        localStorage.setItem("zclass_my_invoices", JSON.stringify(myInvoices));
+      }
       updateInvoiceCount();
     }
 
@@ -568,7 +885,7 @@
     function renderInvoices() {
       const list = document.getElementById("invoicesList");
       if (!myInvoices.length) {
-        list.innerHTML = `<div class="invoice-card" style="color:var(--muted);">لا توجد فواتير مسجلة على هذا الجهاز بعد.</div>`;
+        list.innerHTML = `<div class="invoice-card" style="color:var(--muted);">لا توجد فواتير مسجلة حتى الآن.</div>`;
         return;
       }
 
@@ -611,6 +928,7 @@
       const now = new Date();
       const order = {
         id: "ZC-" + Math.floor(1000 + Math.random() * 9000),
+        accountEmail: currentUser ? (currentUser.email || currentUser.displayName) : "",
         pkg: `${selectedPkg.game} - ${selectedPkg.name}`,
         price: selectedPkg.price,
         playerId,
@@ -624,7 +942,7 @@
       try {
         const ok = await sendTelegramNotification(order);
         if (ok) {
-          saveInvoice(order);
+          await saveInvoice(order);
           msg = "تم إرسال طلبك وحفظ فاتورتك في قسم (سجلي).";
         }
       } catch (e) {
@@ -640,6 +958,7 @@
       alert(`رقم الفاتورة: ${order.id}\n${msg}`);
     }
 
+    updateIdPlaceholder();
     renderFilters();
     renderPackages();
     updateSummary();
